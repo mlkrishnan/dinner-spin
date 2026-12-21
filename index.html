@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mom &amp; Dad’s Dinner Spin</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#12443f; --ink:#fdf8ec; --gold:#f2b632; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:19px/1.5 "Atkinson Hyperlegible",sans-serif; text-align:center; padding:24px 16px; }
+  h1 { font:700 clamp(2rem,7vw,3rem)/1.1 Fraunces,serif; margin:0 0 16px; }
+  select,button { font:inherit; padding:12px 18px; margin:6px; border-radius:8px; border:0; }
+  button { background:var(--gold); color:#222; font-weight:700; cursor:pointer; }
+  button:disabled { opacity:.5; }
+  :focus-visible { outline:3px solid #fff; }
+  .stage { position:relative; width:min(90vw,420px); margin:24px auto; }
+  canvas { width:100%; transition:transform 4s cubic-bezier(.15,.8,.2,1); }
+  .pointer { position:absolute; top:-8px; left:50%; translate:-50%; border:16px solid transparent; border-top:30px solid var(--ink); z-index:1; }
+  #result { background:var(--ink); color:#222; border-radius:12px; max-width:420px; margin:auto; padding:16px; }
+  #result:empty { display:none; }
+  #result h2 { font-family:Fraunces,serif; margin:0; }
+  @media (prefers-reduced-motion:reduce) { canvas { transition:none; } }
+</style>
+</head>
+<body>
+<h1>What’s for dinner, Mom and Dad?</h1>
+<label>Cuisine <select id="cuisine"></select></label>
+<label>Area <select id="area"><option>Anywhere</option><option>DC</option><option>MD</option><option>VA</option></select></label>
+<div>
+  <button id="spin">Spin the wheel</button>
+  <button id="surprise">Surprise me</button>
+</div>
+<div class="stage"><div class="pointer"></div><canvas id="wheel" width="600" height="600" aria-hidden="true"></canvas></div>
+<div id="result" aria-live="polite"></div>
+
+<script>
+// Add or remove restaurants here: [name, cuisine, town, state]
+const places = [
+  ["Beteseb","Ethiopian","Silver Spring","MD"],
+  ["Chercher","Ethiopian","Washington","DC"],
+  ["Daru","Indian","Washington","DC"],
+  ["Chaatwala","Indian","Herndon","VA"],
+  ["Mama Chang","Chinese & Taiwanese","Fairfax","VA"],
+  ["A&J Restaurant","Chinese & Taiwanese","Rockville","MD"],
+  ["Kogiya Korean BBQ","Korean","Annandale","VA"],
+  ["PhoXotic","Vietnamese","Washington","DC"],
+  ["Ruan Thai","Thai","Wheaton","MD"],
+  ["Amparo Fondita","Mexican","Washington","DC"],
+  ["Taqueria Sabor Mixteco","Mexican","Silver Spring","MD"],
+  ["El Viejo","Central American","Silver Spring","MD"],
+  ["China Chilcano","Peruvian","Washington","DC"],
+  ["Cane","Caribbean","Washington","DC"],
+  ["Zaytinya","Mediterranean","Washington","DC"]
+];
+const $ = id => document.getElementById(id);
+const ctx = $("wheel").getContext("2d");
+const colors = ["#f2b632","#e8604c","#fdf8ec","#6fc2b0"];
+let rotation = 0;
+
+["Any cuisine", ...new Set(places.map(p => p[1]).sort())]
+  .forEach(c => $("cuisine").add(new Option(c)));
+
+function matches() {
+  const c = $("cuisine").value, a = $("area").value;
+  return places.filter(p => (c === "Any cuisine" || p[1] === c) && (a === "Anywhere" || p[3] === a));
+}
+
+function draw(list) {
+  ctx.clearRect(0, 0, 600, 600);
+  const slice = 2 * Math.PI / list.length;
+  list.forEach((p, i) => {
+    ctx.beginPath();
+    ctx.moveTo(300, 300);
+    ctx.arc(300, 300, 298, i * slice, (i + 1) * slice);
+    // avoid two same-colored neighbors where the wheel wraps around
+    ctx.fillStyle = colors[(i === list.length - 1 && i % 4 === 0 && i) ? 1 : i % 4];
+    ctx.fill();
+    ctx.save();
+    ctx.translate(300, 300);
+    ctx.rotate((i + .5) * slice);
+    ctx.fillStyle = "#222";
+    ctx.font = "bold 21px sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(p[0], 280, 7, 220);
+    ctx.restore();
+  });
+}
+
+function refresh() {
+  const list = matches();
+  draw(list.length ? list : [["No matches"]]);
+  $("spin").disabled = !list.length;
+  $("result").innerHTML = list.length ? "" : "<p>Nothing here yet. Try another area or cuisine.</p>";
+}
+
+function spin(list) {
+  draw(list);
+  const i = Math.floor(Math.random() * list.length);
+  const landing = 270 - (i + .5) * (360 / list.length); // pointer is at the top
+  rotation += 1800 + ((landing - rotation) % 360 + 360) % 360;
+  $("wheel").style.transform = `rotate(${rotation}deg)`;
+  $("result").innerHTML = "";
+  $("spin").disabled = $("surprise").disabled = true;
+  const wait = matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 4100;
+  setTimeout(() => {
+    const [name, cuisine, town, state] = list[i];
+    const q = encodeURIComponent(`${name} restaurant ${town} ${state}`);
+    $("result").innerHTML = `<h2>${name}</h2><p>${cuisine} in ${town}, ${state}</p>
+      <a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank">See hours and directions</a>`;
+    $("spin").disabled = $("surprise").disabled = false;
+  }, wait);
+}
+
+$("cuisine").onchange = $("area").onchange = refresh;
+$("spin").onclick = () => spin(matches());
+$("surprise").onclick = () => {
+  $("cuisine").value = "Any cuisine";
+  $("area").value = "Anywhere";
+  spin(places);
+};
+refresh();
+</script>
+</body>
+</html>
