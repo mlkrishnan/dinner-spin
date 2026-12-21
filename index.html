@@ -24,6 +24,7 @@
 </head>
 <body>
 <h1>What’s for dinner, Mum and Appa?</h1>
+<p>Vegetarian-friendly picks</p>
 <label>Cuisine <select id="cuisine"></select></label>
 <label>Area <select id="area"><option>Anywhere</option><option>DC</option><option>MD</option><option>VA</option></select></label>
 <div>
@@ -36,21 +37,20 @@
 <script>
 // Add or remove restaurants here: [name, cuisine, town, state]
 const places = [
+  ["ala","Middle Eastern & Mediterranean","Washington","DC"],
+  ["Sababa","Middle Eastern & Mediterranean","Washington","DC"],
+  ["Maydan","Middle Eastern & Mediterranean","Washington","DC"],
+  ["Zaytinya","Middle Eastern & Mediterranean","Washington","DC"],
+  ["My Little Chamomile","Turkish","Washington","DC"],
+  ["Osteria Mozza","Italian","Washington","DC"],
   ["Beteseb","Ethiopian","Silver Spring","MD"],
   ["Chercher","Ethiopian","Washington","DC"],
   ["Daru","Indian","Washington","DC"],
   ["Chaatwala","Indian","Herndon","VA"],
-  ["Mama Chang","Chinese & Taiwanese","Fairfax","VA"],
-  ["A&J Restaurant","Chinese & Taiwanese","Rockville","MD"],
-  ["Kogiya Korean BBQ","Korean","Annandale","VA"],
-  ["PhoXotic","Vietnamese","Washington","DC"],
+  ["Mama Chang","Chinese","Fairfax","VA"],
   ["Ruan Thai","Thai","Wheaton","MD"],
   ["Amparo Fondita","Mexican","Washington","DC"],
-  ["Taqueria Sabor Mixteco","Mexican","Silver Spring","MD"],
-  ["El Viejo","Central American","Silver Spring","MD"],
-  ["China Chilcano","Peruvian","Washington","DC"],
-  ["Cane","Caribbean","Washington","DC"],
-  ["Zaytinya","Mediterranean","Washington","DC"]
+  ["Taqueria Sabor Mixteco","Mexican","Silver Spring","MD"]
 ];
 const $ = id => document.getElementById(id);
 const ctx = $("wheel").getContext("2d");
