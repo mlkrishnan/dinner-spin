@@ -79,22 +79,24 @@ function matches() {
 }
 
 function draw(list) {
-  ctx.clearRect(0, 0, 600, 600);
+  const S = 900, C = S / 2, R = C - 2;
+  ctx.clearRect(0, 0, S, S);
   const slice = 2 * Math.PI / list.length;
+  // bigger text when there are fewer slices, smaller when there are many
+  const size = Math.max(18, Math.min(34, Math.floor(R * slice * 0.55)));
   list.forEach((p, i) => {
     ctx.beginPath();
-    ctx.moveTo(300, 300);
-    ctx.arc(300, 300, 298, i * slice, (i + 1) * slice);
-    // avoid two same-colored neighbors where the wheel wraps around
+    ctx.moveTo(C, C);
+    ctx.arc(C, C, R, i * slice, (i + 1) * slice);
     ctx.fillStyle = colors[(i === list.length - 1 && i % 4 === 0 && i) ? 1 : i % 4];
     ctx.fill();
     ctx.save();
-    ctx.translate(300, 300);
+    ctx.translate(C, C);
     ctx.rotate((i + .5) * slice);
     ctx.fillStyle = "#222";
-    ctx.font = "bold 21px sans-serif";
+    ctx.font = `bold ${size}px sans-serif`;
     ctx.textAlign = "right";
-    ctx.fillText(p[0], 280, 7, 220);
+    ctx.fillText(p[0], R - 20, size / 3, R * 0.7);
     ctx.restore();
   });
 }
