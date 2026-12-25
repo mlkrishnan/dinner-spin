@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About the Restaurants | Mum &amp; Appa’s Christmas Dinner Spin</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0f3d2e; --bg2:#082519; --ink:#fdf8ec; --gold:#f2b632; --red:#c8102e; --green:#165b33; }
+  body { margin:0; min-height:100vh; background:radial-gradient(circle at top,var(--bg),var(--bg2)); color:var(--ink); font:19px/1.5 "Atkinson Hyperlegible",sans-serif; padding:0 16px 40px; }
+  .lights { height:22px; margin:0 -16px 18px; background:
+      radial-gradient(circle at 15px 11px,#e8283f 6px,transparent 7px),
+      radial-gradient(circle at 45px 11px,#f2b632 6px,transparent 7px),
+      radial-gradient(circle at 75px 11px,#4cc26a 6px,transparent 7px),
+      radial-gradient(circle at 105px 11px,#5aa9ff 6px,transparent 7px);
+    background-size:120px 22px; border-top:3px solid #1c1c1c; }
+  main { max-width:760px; margin:auto; }
+  h1 { font:700 clamp(1.8rem,6vw,2.8rem)/1.1 Fraunces,serif; margin:0 0 8px; color:var(--gold); text-shadow:0 2px 0 var(--red); text-align:center; }
+  .note { text-align:center; margin:0 0 20px; }
+  .back { display:inline-block; background:var(--ink); color:var(--red); font-weight:700; padding:10px 18px; border-radius:8px; border:2px solid var(--gold); text-decoration:none; }
+  .top { text-align:center; margin-bottom:20px; }
+  .card { background:var(--ink); color:#222; border-left:8px solid var(--red); border-radius:10px; padding:14px 18px; margin:14px 0; }
+  .card:nth-child(even) { border-left-color:var(--green); }
+  .card h2 { font:700 1.35rem Fraunces,serif; margin:0; color:var(--red); }
+  .tag { font-size:.9rem; color:#555; margin:0 0 6px; }
+  .card p { margin:4px 0; }
+  .card a { color:var(--green); font-weight:700; }
+  :focus-visible { outline:3px solid var(--gold); }
+</style>
+</head>
+<body>
+<div class="lights"></div>
+<main>
+<h1>🎄 About the Restaurants 🎄</h1>
+<p class="note">In alphabetical order. These are short summaries, so please check each restaurant’s menu for vegetarian dishes and confirm hours before you go.</p>
+<p class="top"><a class="back" href="index.html">← Back to the wheel</a></p>
+<div id="list"></div>
+<p class="top"><a class="back" href="index.html">← Back to the wheel</a></p>
+</main>
+<script>
+// [name, cuisine, town, state, summary]
+const info = [
+  ["Agora DC","Mediterranean & Turkish","Washington","DC","A Dupont Circle gathering place (the name means exactly that) serving Turkish-led mezze with Greek and Lebanese touches. Lots of small plates, so it is easy to build a meal from vegetable dishes. Weekend brunch is popular."],
+  ["ala","Levantine","Washington","DC","A Michelin-listed Levantine restaurant near Dupont Circle with dishes from Syria, Israel, Lebanon and Turkey. It reopened in 2026 after a big renovation. Mezze are a great fit for vegetarians, and there is a bottomless brunch on weekends."],
+  ["Amparo Fondita","Mexican","Washington","DC","A Mexican spot that has been recognised on Michelin’s Bib Gourmand list for good value. Ask your server which dishes can be made without meat."],
+  ["Beteseb","Ethiopian","Silver Spring","MD","Ethiopian food in Silver Spring, shared from a big platter with injera bread. Ethiopian cooking has many vegetable and lentil dishes, which makes it a natural choice for vegetarians."],
+  ["CAVA","Mediterranean fast-casual","Potomac","MD","A quick, casual place where you build your own bowl or pita from greens, grains, dips and toppings. Easy to make fully vegetarian."],
+  ["Chaatwala","Indian street food","Herndon","VA","Indian street food, including chaat (savoury, tangy snacks). Many Indian street snacks are naturally vegetarian."],
+  ["Chercher","Ethiopian","Washington","DC","Ethiopian restaurant in DC. Ask for a vegetarian combination platter to try several vegetable and lentil dishes on injera."],
+  ["Daru","Indian","Washington","DC","An Indian restaurant in DC that has been named to Michelin’s Bib Gourmand list. Indian menus usually offer plenty of vegetarian choices."],
+  ["Dieu Huong Vegetarian Restaurant","Vietnamese (vegetarian)","Falls Church","VA","A Vietnamese restaurant that is vegetarian by name, so the whole menu is meat-free."],
+  ["Gregorio’s Trattoria","Italian","Potomac","MD","A family-friendly Italian trattoria. Pasta, pizza and salads give plenty of vegetarian options."],
+  ["Han Palace (Woodley Park)","Chinese","Washington","DC","A Chinese restaurant in Woodley Park. Look for tofu and vegetable dishes, and ask about sauces made with meat stock."],
+  ["Jeni’s Splendid Ice Creams","Dessert","Bethesda","MD","A scoop shop known for creative flavours and a sweet end to a night out."],
+  ["Lazy Dog Restaurant & Bar","American casual","Chantilly","VA","A big, relaxed restaurant with a large menu, so there is something for everyone. This is a full restaurant, not only dessert."],
+  ["Mama Chang","Chinese","Fairfax","VA","A popular Chinese restaurant in Fairfax. Ask which vegetable and tofu dishes are made without meat or meat-based sauces."],
+  ["Maydan","Middle Eastern","Washington","DC","A Middle Eastern restaurant in DC where much of the cooking happens over an open fire. Dishes are made for sharing, so vegetable dishes are easy to put together. Reservations are a good idea."],
+  ["MITA","Latin American (plant-based)","Washington","DC","A Michelin-starred restaurant serving fully plant-based Latin American food in the Shaw neighbourhood. Expect a tasting menu and a special-occasion price. Reserve ahead."],
+  ["My Little Chamomile","Turkish","Washington","DC","A cosy Turkish restaurant in Georgetown from the team behind Green Almond Pantry, with lots of vegetarian and vegan choices. Dinner is Wednesday to Saturday, with a Sunday brunch."],
+  ["Osteria Mozza","Italian","Washington","DC","Chef Nancy Silverton’s Italian restaurant in the old Georgetown Market on M Street, known for handmade pasta and its mozzarella bar. Book ahead, especially on weekends."],
+  ["PLANTA (Bethesda)","Plant-based","Bethesda","MD","A fully plant-based restaurant, so every dish is vegetarian."],
+  ["PLANTA (Washington DC)","Plant-based","Washington","DC","The DC location of the plant-based restaurant, near Dupont Circle. Every dish is vegetarian."],
+  ["Rasika","Indian","Washington","DC","A well-known upscale Indian restaurant from restaurateur Ashok Bajaj. Indian menus have many vegetarian dishes; paneer and vegetable plates are good places to start."],
+  ["Rumi’s Kitchen","Middle Eastern","Washington","DC","A Middle Eastern restaurant. Rice, vegetable and dip dishes are usually good for vegetarians, so check the menu."],
+  ["Ruan Thai","Thai","Wheaton","MD","A Thai restaurant in Wheaton. Ask for dishes made without fish sauce or oyster sauce if that matters to you."],
+  ["Sababa","Modern Israeli","Washington","DC","A neighbourhood favourite in Cleveland Park with modern Israeli sharing plates, from restaurateur Ashok Bajaj. It holds a 2025 Michelin Bib Gourmand. Spreads, salads and vegetable plates are great for vegetarians."],
+  ["Sarah’s Handmade Ice Cream","Dessert","Bethesda","MD","An ice cream shop in Bethesda for a sweet finish."],
+  ["Southeast Impressions","Thai","Fairfax","VA","A Thai restaurant in Fairfax. Ask for vegetarian dishes made without fish sauce."],
+  ["Taqueria Sabor Mixteco","Mexican","Silver Spring","MD","A casual Mexican taqueria in Silver Spring. Ask which items can be made without meat."],
+  ["Tikka Masala","Indian","Bethesda","MD","An Indian restaurant in Bethesda. Vegetable curries, dal and paneer dishes are good vegetarian options."],
+  ["True Food Kitchen","Health-minded American","Fairfax","VA","A seasonal, health-minded menu with many vegetarian and vegan dishes."],
+  ["Zaytinya","Mediterranean","Washington","DC","José Andrés’ colourful mezze restaurant with dishes from Greece, Turkey and Lebanon. A long list of vegetable small plates makes it very vegetarian-friendly."]
+];
+info.sort((a,b) => a[0].localeCompare(b[0], "en", {sensitivity:"base"}));
+document.getElementById("list").innerHTML = info.map(([n,c,t,s,d]) => {
+  const q = encodeURIComponent(`${n} restaurant ${t} ${s}`);
+  return `<section class="card"><h2>${n}</h2><p class="tag">${c} · ${t}, ${s}</p><p>${d}</p>
+  <a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">See hours and directions</a></section>`;
+}).join("");
+</script>
+</body>
+</html>
