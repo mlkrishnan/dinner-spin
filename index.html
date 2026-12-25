@@ -6,30 +6,45 @@
 <title>Mum &amp; Appa’s Dinner Spin</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#12443f; --ink:#fdf8ec; --gold:#f2b632; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:19px/1.5 "Atkinson Hyperlegible",sans-serif; text-align:center; padding:24px 16px; }
-  h1 { font:700 clamp(2rem,7vw,3rem)/1.1 Fraunces,serif; margin:0 0 16px; }
+  :root { --bg:#0f3d2e; --bg2:#082519; --ink:#fdf8ec; --gold:#f2b632; --red:#c8102e; --green:#165b33; }
+  body { margin:0; min-height:100vh; background:radial-gradient(circle at top,var(--bg),var(--bg2)); color:var(--ink); font:19px/1.5 "Atkinson Hyperlegible",sans-serif; text-align:center; padding:0 16px 40px; overflow-x:hidden; }
+  .lights { height:22px; margin:0 -16px 18px; background:
+      radial-gradient(circle at 15px 11px,#e8283f 6px,transparent 7px),
+      radial-gradient(circle at 45px 11px,#f2b632 6px,transparent 7px),
+      radial-gradient(circle at 75px 11px,#4cc26a 6px,transparent 7px),
+      radial-gradient(circle at 105px 11px,#5aa9ff 6px,transparent 7px);
+    background-size:120px 22px; border-top:3px solid #1c1c1c; animation:twinkle 2.4s ease-in-out infinite alternate; }
+  @keyframes twinkle { from { opacity:1; } to { opacity:.55; } }
+  h1 { font:700 clamp(2rem,7vw,3.2rem)/1.1 Fraunces,serif; margin:0 0 8px; color:var(--gold); text-shadow:0 2px 0 var(--red); }
+  .sub { margin:0 0 16px; }
   select,button { font:inherit; padding:12px 18px; margin:6px; border-radius:8px; border:0; }
-  button { background:var(--gold); color:#222; font-weight:700; cursor:pointer; }
+  select { background:var(--ink); color:#222; }
+  button { background:var(--red); color:#fff; font-weight:700; cursor:pointer; border:2px solid var(--gold); }
+  button#surprise { background:var(--green); }
   button:disabled { opacity:.5; }
   :focus-visible { outline:3px solid #fff; }
-  .stage { position:relative; width:min(94vw,680px); margin:24px auto; }
-  canvas { width:100%; transition:transform 4s cubic-bezier(.15,.8,.2,1); }
-  .pointer { position:absolute; top:-8px; left:50%; translate:-50%; border:16px solid transparent; border-top:30px solid var(--ink); z-index:1; }
-  #result { background:var(--ink); color:#222; border-radius:12px; max-width:420px; margin:auto; padding:16px; }
+  .stage { position:relative; width:min(94vw,680px); margin:28px auto; }
+  canvas { width:100%; box-sizing:border-box; border:12px solid var(--gold); border-radius:50%; box-shadow:0 0 0 4px var(--red),0 0 40px rgba(242,182,50,.45); transition:transform 4s cubic-bezier(.15,.8,.2,1); }
+  .pointer { position:absolute; top:-10px; left:50%; translate:-50%; border:18px solid transparent; border-top:34px solid var(--red); z-index:2; filter:drop-shadow(0 2px 0 var(--gold)); }
+  #result { background:var(--ink); color:#222; border:4px double var(--red); border-radius:12px; max-width:520px; margin:auto; padding:16px; }
   #result:empty { display:none; }
-  #result h2 { font-family:Fraunces,serif; margin:0; }
-  @media (prefers-reduced-motion:reduce) { canvas { transition:none; } }
+  #result h2 { font-family:Fraunces,serif; margin:0; color:var(--red); }
+  #result a { color:var(--green); font-weight:700; }
+  .flake { position:fixed; top:-20px; color:#fff; opacity:.8; pointer-events:none; animation:fall linear infinite; z-index:0; }
+  @keyframes fall { to { transform:translateY(110vh) translateX(30px); } }
+  h1,.sub,label,.stage,#result,button { position:relative; z-index:1; }
+  @media (prefers-reduced-motion:reduce) { canvas { transition:none; } .lights { animation:none; } .flake { display:none; } }
 </style>
 </head>
 <body>
-<h1>What’s for dinner, Mum and Appa?</h1>
-<p>Vegetarian-friendly picks</p>
+<div class="lights"></div>
+<h1>🎄 Merry Christmas, Mum and Appa! 🎄</h1>
+<p class="sub">Your gift: a date night / dinner / dessert picker of your favorite places. Spin to pick where! </p>
 <label>Cuisine <select id="cuisine"></select></label>
 <label>Area <select id="area"><option>Anywhere</option><option>DC</option><option>MD</option><option>VA</option></select></label>
 <div>
-  <button id="spin">Spin the wheel</button>
-  <button id="surprise">Surprise me</button>
+  <button id="spin">🎁 Spin the wheel</button>
+  <button id="surprise">✨ Surprise me</button>
 </div>
 <div class="stage"><div class="pointer"></div><canvas id="wheel" width="900" height="900" aria-hidden="true"></canvas></div>
 <div id="result" aria-live="polite"></div>
@@ -66,11 +81,13 @@ const places = [
   ["Han Palace-Woodley Park", "Chinese", "Washington", "DC"],
   ["Lazy Dog Restaurant & Bar", "Dessert", "Chantilly", "VA"],
   ["Sarah's Handmade Ice Cream", "Dessert", "Bethesda", "MD"],
-  ["Jeni's Splendid Ice Creams", "Dessert", "Bethesda", "MD"] 
+  ["Jeni's Splendid Ice Creams", "Dessert", "Bethesda", "MD"]
 ];
 const $ = id => document.getElementById(id);
 const ctx = $("wheel").getContext("2d");
-const colors = ["#f2b632","#e8604c","#fdf8ec","#6fc2b0"];
+// red, green, cream, gold; text color to match each slice
+const colors = ["#c8102e","#165b33","#fdf8ec","#f2b632"];
+const textOn = ["#fff","#fff","#222","#222"];
 let rotation = 0;
 
 ["Any cuisine", ...new Set(places.map(p => p[1]).sort())]
@@ -85,23 +102,31 @@ function draw(list) {
   const S = 900, C = S / 2, R = C - 2;
   ctx.clearRect(0, 0, S, S);
   const slice = 2 * Math.PI / list.length;
-  // bigger text when there are fewer slices, smaller when there are many
   const size = Math.max(18, Math.min(34, Math.floor(R * slice * 0.55)));
   list.forEach((p, i) => {
+    const k = (i === list.length - 1 && i % 4 === 0 && i) ? 1 : i % 4;
     ctx.beginPath();
     ctx.moveTo(C, C);
     ctx.arc(C, C, R, i * slice, (i + 1) * slice);
-    ctx.fillStyle = colors[(i === list.length - 1 && i % 4 === 0 && i) ? 1 : i % 4];
+    ctx.fillStyle = colors[k];
     ctx.fill();
     ctx.save();
     ctx.translate(C, C);
     ctx.rotate((i + .5) * slice);
-    ctx.fillStyle = "#222";
+    ctx.fillStyle = textOn[k];
     ctx.font = `bold ${size}px sans-serif`;
     ctx.textAlign = "right";
     ctx.fillText(p[0], R - 20, size / 3, R * 0.7);
     ctx.restore();
   });
+  // gold hub in the middle
+  ctx.beginPath();
+  ctx.arc(C, C, 34, 0, 2 * Math.PI);
+  ctx.fillStyle = "#f2b632";
+  ctx.fill();
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = "#c8102e";
+  ctx.stroke();
 }
 
 function refresh() {
@@ -123,7 +148,7 @@ function spin(list) {
   setTimeout(() => {
     const [name, cuisine, town, state] = list[i];
     const q = encodeURIComponent(`${name} restaurant ${town} ${state}`);
-    $("result").innerHTML = `<h2>${name}</h2><p>${cuisine} in ${town}, ${state}</p>
+    $("result").innerHTML = `<p>🎉 Your Christmas table awaits at...</p><h2>${name}</h2><p>${cuisine} in ${town}, ${state}</p>
       <a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank">See hours and directions</a>`;
     $("spin").disabled = $("surprise").disabled = false;
   }, wait);
@@ -136,6 +161,18 @@ $("surprise").onclick = () => {
   $("area").value = "Anywhere";
   spin(places);
 };
+
+// falling snow (hidden automatically if the viewer prefers reduced motion)
+for (let n = 0; n < 35; n++) {
+  const f = document.createElement("div");
+  f.className = "flake";
+  f.textContent = "❄";
+  f.style.left = Math.random() * 100 + "vw";
+  f.style.fontSize = 10 + Math.random() * 14 + "px";
+  f.style.animationDuration = 8 + Math.random() * 10 + "s";
+  f.style.animationDelay = -Math.random() * 15 + "s";
+  document.body.appendChild(f);
+}
 refresh();
 </script>
 </body>
